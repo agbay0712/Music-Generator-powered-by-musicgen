@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock AI Music Generator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>AI Music Generator</h1>
+      <p class="subtitle">Describe the vibe, the riff, the energy…</p>
+    </header>
+
+    <div class="card">
+      <form method="POST" id="music-form">
+        <label class="form-label" for="prompt">Your Prompt</label>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="prompt"
+            name="prompt"
+            placeholder="e.g. Heavy rock riff with distorted bass"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button type="submit">Generate Track</button>
+      </form>
+
+      <div id="loading-zone" style="display: none;">
+        <div class="form-label" id="status-phrase">Cranking the Amps...</div>
+        <div class="progress-container">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+        <p id="status-text" class="footer-note" style="text-align: center;">0% Power</p>
+      </div>
+
+      {% if song %}
+      <div id="result-zone">
+        <hr class="divider" />
+        <p class="player-label">Master Track Ready</p>
+        <div class="player-card">
+          <span class="waveform-icon">⚡</span>
+          <audio controls autoplay>
+            <source src="{{ song }}" type="audio/wav" />
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <p class="footer-note">Powered by AI · Built for Rock</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('music-form');
+    const loadingZone = document.getElementById('loading-zone');
+    const progressBar = document.getElementById('progress-bar');
+    const statusText = document.getElementById('status-text');
+    const statusPhrase = document.getElementById('status-phrase');
+
+    const rockPhrases = [
+        "Tuning the guitars...",
+        "Cranking the vacuum tubes...",
+        "Checking the drum mics...",
+        "Setting the stage lights...",
+        "Applying heavy distortion..."
+    ];
+
+    form.onsubmit = function() {
+      // 1. Swap visibility
+      form.style.display = 'none';
+      loadingZone.style.display = 'block';
+      
+      // Hide old result if generating a new one
+      const oldResult = document.getElementById('result-zone');
+      if(oldResult) oldResult.style.opacity = '0.3';
+
+      let progress = 0;
+      let phraseIndex = 0;
+
+      // 2. Animate progress bar
+      const interval = setInterval(() => {
+        if (progress < 94) {
+          // Slows down as it gets closer to 100
+          let increment = (100 - progress) / 30; 
+          progress += increment;
+          
+          let rounded = Math.round(progress);
+          progressBar.style.width = rounded + '%';
+          statusText.innerText = rounded + '% Power';
+
+          // Rotate phrases every 20%
+          if (rounded % 20 === 0 && rounded > 0) {
+            phraseIndex = (phraseIndex + 1) % rockPhrases.length;
+            statusPhrase.innerText = rockPhrases[phraseIndex];
+          }
+        }
+      }, 700);
+    };
+  </script>
+</body>
+</html>
